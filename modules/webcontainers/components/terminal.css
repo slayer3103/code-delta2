@@ -1,0 +1,7 @@
+.terminal-viewport[data-theme="dark"] {
+  background: #09090b;
+}
+
+.terminal-viewport[data-theme="light"] {
+  background: #ffffff;
+}
