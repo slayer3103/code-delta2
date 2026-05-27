@@ -40,7 +40,7 @@ async function streamAIResponse(messages: ChatMessage[]): Promise<ReadableStream
       stream: true,
       options: {
         temperature: 0.7,
-        num_predict: 512,
+        num_predict: 4096,
         top_p: 0.9,
       },
     }),
@@ -141,7 +141,7 @@ async function generateAIResponse(messages: ChatMessage[]): Promise<string> {
         stream: false,
         options: {
           temperature: 0.7,
-          num_predict: 512,
+          num_predict: 4096,
           top_p: 0.9,
         },
       }),

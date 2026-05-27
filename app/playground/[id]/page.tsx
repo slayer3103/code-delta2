@@ -37,12 +37,22 @@ import WebContainerPreview from "@/modules/webcontainers/components/webcontainer
 import { useWebContainer } from "@/modules/webcontainers/hooks/useWebContainer";
 import {
   AlertCircle,
+  ArrowLeft,
+  BookOpen,
+  Brain,
+  Code,
   FileText,
   FolderOpen,
+  Keyboard,
+  MessageSquare,
+  Paperclip,
   Save,
   Settings,
+  Sparkles,
   X,
+  Zap,
 } from "lucide-react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import React, {
   useCallback,
@@ -56,6 +66,7 @@ const MainPlaygroundPage = () => {
   const { id } = useParams<{ id: string }>();
   const [isPreviewVisible, setIsPreviewVisible] = useState(true);
   const [previewRefreshKey, setPreviewRefreshKey] = useState(0);
+  const [showAIGuide, setShowAIGuide] = useState(false);
 
   const { playgroundData, templateData, isLoading, error, saveTemplateData } =
     usePlayground(id);
@@ -363,6 +374,22 @@ const MainPlaygroundPage = () => {
         />
         <SidebarInset>
           <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  asChild
+                  className="-ml-1 h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+                >
+                  <Link href="/dashboard">
+                    <ArrowLeft className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Back to Dashboard</TooltipContent>
+            </Tooltip>
+            <Separator orientation="vertical" className="mr-1 h-4" />
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4" />
 
@@ -436,6 +463,11 @@ const MainPlaygroundPage = () => {
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={closeAllFiles}>
                       Close All Files
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => setShowAIGuide(true)}>
+                      <BookOpen className="h-4 w-4 mr-2" />
+                      AI Features Guide
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -558,6 +590,216 @@ const MainPlaygroundPage = () => {
             )}
           </div>
         </SidebarInset>
+
+        {/* AI Features Guide Modal */}
+        {showAIGuide && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center">
+            {/* Backdrop */}
+            <div
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              onClick={() => setShowAIGuide(false)}
+            />
+            {/* Modal */}
+            <div className="relative z-10 w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl mx-4">
+              {/* Header */}
+              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-800 bg-zinc-950/95 backdrop-blur-sm px-8 py-5">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 shadow-lg shadow-blue-500/20">
+                    <Sparkles className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-zinc-100">AI Features Guide</h2>
+                    <p className="text-sm text-zinc-400">Everything you need to know</p>
+                  </div>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowAIGuide(false)}
+                  className="h-8 w-8 p-0 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-lg"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+
+              {/* Content */}
+              <div className="px-8 py-6 space-y-8">
+                {/* Section 1: AI Chat Panel */}
+                <section className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500/10 border border-blue-500/20">
+                      <MessageSquare className="h-4 w-4 text-blue-400" />
+                    </div>
+                    <h3 className="text-base font-semibold text-zinc-100">AI Chat Panel</h3>
+                  </div>
+                  <div className="ml-12 space-y-3">
+                    <p className="text-sm text-zinc-400 leading-relaxed">
+                      Open the AI chat sidebar using the <span className="text-zinc-200 font-medium">AI toggle button</span> in the toolbar. The chat panel supports four specialized modes:
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <MessageSquare className="h-3.5 w-3.5 text-zinc-400" />
+                          <span className="text-sm font-medium text-zinc-200">Chat</span>
+                        </div>
+                        <p className="text-xs text-zinc-500">General-purpose coding assistant for questions, explanations, and guidance.</p>
+                      </div>
+                      <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <Code className="h-3.5 w-3.5 text-blue-400" />
+                          <span className="text-sm font-medium text-zinc-200">Review</span>
+                        </div>
+                        <p className="text-xs text-zinc-500">Analyzes your code for performance, security, and best practices.</p>
+                      </div>
+                      <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <Zap className="h-3.5 w-3.5 text-yellow-400" />
+                          <span className="text-sm font-medium text-zinc-200">Optimize</span>
+                        </div>
+                        <p className="text-xs text-zinc-500">Suggests performance improvements and cleaner patterns.</p>
+                      </div>
+                      <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <AlertCircle className="h-3.5 w-3.5 text-red-400" />
+                          <span className="text-sm font-medium text-zinc-200">Fix</span>
+                        </div>
+                        <p className="text-xs text-zinc-500">Identifies bugs, errors, and potential issues in your code.</p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <div className="border-t border-zinc-800/50" />
+
+                {/* Section 2: Inline Code Suggestions */}
+                <section className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-500/10 border border-purple-500/20">
+                      <Sparkles className="h-4 w-4 text-purple-400" />
+                    </div>
+                    <h3 className="text-base font-semibold text-zinc-100">Inline Code Suggestions</h3>
+                  </div>
+                  <div className="ml-12 space-y-3">
+                    <p className="text-sm text-zinc-400 leading-relaxed">
+                      Toggle AI-powered code completions with the <span className="text-zinc-200 font-medium">sparkle button (✨)</span> in the toolbar. When enabled:
+                    </p>
+                    <ul className="space-y-2 text-sm text-zinc-400">
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-purple-400 shrink-0" />
+                        <span>Suggestions appear as <span className="text-zinc-300">ghost text</span> in the editor as you type</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-purple-400 shrink-0" />
+                        <span>Press <kbd className="mx-1 px-1.5 py-0.5 text-xs bg-zinc-800 border border-zinc-700 rounded text-zinc-300">Tab</kbd> to accept a suggestion</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-purple-400 shrink-0" />
+                        <span>Press <kbd className="mx-1 px-1.5 py-0.5 text-xs bg-zinc-800 border border-zinc-700 rounded text-zinc-300">Esc</kbd> to dismiss</span>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+
+                <div className="border-t border-zinc-800/50" />
+
+                {/* Section 3: File Attachment */}
+                <section className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-500/10 border border-green-500/20">
+                      <Paperclip className="h-4 w-4 text-green-400" />
+                    </div>
+                    <h3 className="text-base font-semibold text-zinc-100">File Attachment</h3>
+                  </div>
+                  <div className="ml-12 space-y-3">
+                    <p className="text-sm text-zinc-400 leading-relaxed">
+                      Attach the currently active file to your chat messages for context-aware assistance:
+                    </p>
+                    <ul className="space-y-2 text-sm text-zinc-400">
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-green-400 shrink-0" />
+                        <span>Click the <span className="text-zinc-300">paperclip icon (📎)</span> in the chat input area</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-green-400 shrink-0" />
+                        <span>The AI will receive your file content along with your message</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-green-400 shrink-0" />
+                        <span>Great for code reviews, debugging, and asking about specific code</span>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+
+                <div className="border-t border-zinc-800/50" />
+
+                {/* Section 4: Model Selection */}
+                <section className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/10 border border-amber-500/20">
+                      <Brain className="h-4 w-4 text-amber-400" />
+                    </div>
+                    <h3 className="text-base font-semibold text-zinc-100">Model Selection</h3>
+                  </div>
+                  <div className="ml-12 space-y-3">
+                    <p className="text-sm text-zinc-400 leading-relaxed">
+                      Select the AI model from the <span className="text-zinc-200 font-medium">Model dropdown</span> in the chat panel header. The default model is <code className="px-1.5 py-0.5 bg-zinc-800 rounded text-xs text-zinc-300">qwen2.5-coder:3b</code>, optimized for fast responses on local hardware.
+                    </p>
+                    <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3">
+                      <p className="text-xs text-amber-300/80">
+                        💡 Make sure <span className="font-medium">Ollama</span> is running locally. Start it from the system tray or run <code className="px-1 py-0.5 bg-zinc-800 rounded text-amber-300">ollama serve</code> in your terminal.
+                      </p>
+                    </div>
+                  </div>
+                </section>
+
+                <div className="border-t border-zinc-800/50" />
+
+                {/* Section 5: Keyboard Shortcuts */}
+                <section className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-500/10 border border-cyan-500/20">
+                      <Keyboard className="h-4 w-4 text-cyan-400" />
+                    </div>
+                    <h3 className="text-base font-semibold text-zinc-100">Keyboard Shortcuts</h3>
+                  </div>
+                  <div className="ml-12">
+                    <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 overflow-hidden">
+                      {[
+                        { keys: "Ctrl + S", action: "Save current file" },
+                        { keys: "Ctrl + Enter", action: "Send chat message" },
+                        { keys: "Tab", action: "Accept AI suggestion" },
+                        { keys: "Esc", action: "Dismiss AI suggestion" },
+                      ].map((shortcut, i) => (
+                        <div
+                          key={shortcut.keys}
+                          className={`flex items-center justify-between px-4 py-2.5 ${
+                            i !== 3 ? "border-b border-zinc-800/50" : ""
+                          }`}
+                        >
+                          <span className="text-sm text-zinc-400">{shortcut.action}</span>
+                          <kbd className="px-2 py-1 text-xs font-mono bg-zinc-800 border border-zinc-700 rounded text-zinc-300">
+                            {shortcut.keys}
+                          </kbd>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              {/* Footer */}
+              <div className="sticky bottom-0 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur-sm px-8 py-4 flex justify-end">
+                <Button
+                  onClick={() => setShowAIGuide(false)}
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 shadow-lg shadow-blue-500/20"
+                >
+                  Got it!
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </>
     </TooltipProvider>
   );
