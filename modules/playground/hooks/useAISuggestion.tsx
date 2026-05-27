@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import type { editor } from "monaco-editor";
 import type { Monaco } from "@monaco-editor/react";
 
@@ -32,6 +32,11 @@ export const useAISuggestions = (): UseAISuggestionsReturn => {
     const abortControllerRef = useRef<AbortController | null>(null);
     // Track whether a fetch is currently in progress to prevent concurrent requests
     const isFetchingRef = useRef(false);
+    // Keep a ref in sync with state so async callbacks can read it without setState
+    const stateRef = useRef(state);
+    useEffect(() => {
+        stateRef.current = state;
+    }, [state]);
 
     const toggleEnabled = useCallback(() => {
         setState((prev) => ({ ...prev, isEnabled: !prev.isEnabled }))
@@ -40,12 +45,8 @@ export const useAISuggestions = (): UseAISuggestionsReturn => {
     const fetchSuggestion = useCallback(async (type: string, editorInstance: editor.IStandaloneCodeEditor, fileName?: string) => {
         if (!editorInstance) return;
 
-        // Read current state synchronously to check isEnabled
-        let isEnabled = true;
-        setState((prev) => {
-            isEnabled = prev.isEnabled;
-            return prev; // no-op state update
-        });
+        // Read isEnabled from ref (avoids using setState as a state reader)
+        const isEnabled = stateRef.current.isEnabled;
 
         if (!isEnabled) return;
 
@@ -130,62 +131,74 @@ export const useAISuggestions = (): UseAISuggestionsReturn => {
 
 
     const acceptSuggestion = useCallback((editorInstance: editor.IStandaloneCodeEditor, monacoInstance: Monaco) => {
-            setState((currentState) => {
-                if (!currentState.suggestion || !currentState.position || !editorInstance || !monacoInstance) {
-                    return currentState;
+            // Read current state from ref without side effects
+            const currentSuggestion = stateRef.current.suggestion;
+            const currentPosition = stateRef.current.position;
+            const currentDecoration = stateRef.current.decoration;
+
+            if (!currentSuggestion || !currentPosition || !editorInstance || !monacoInstance) {
+                return;
+            }
+
+            const { line, column } = currentPosition;
+            const sanitizedSuggestion = currentSuggestion.replace(/^\d+:\s*/gm, "");
+
+            // Perform editor side effects OUTSIDE of setState
+            editorInstance.executeEdits("", [
+                {
+                    range: new monacoInstance.Range(line, column, line, column),
+                    text: sanitizedSuggestion,
+                    forceMoveMarkers: true,
                 }
+            ]);
 
-                const { line, column } = currentState.position;
-                const sanitizedSuggestion = currentState.suggestion.replace(/^\d+:\s*/gm, "");
+            if (currentDecoration.length > 0) {
+                editorInstance.deltaDecorations(currentDecoration, []);
+            }
 
-                editorInstance.executeEdits("", [
-                    {
-                        range: new monacoInstance.Range(line, column, line, column),
-                        text: sanitizedSuggestion,
-                        forceMoveMarkers: true,
-                    }
-                ]);
-
-                if(editorInstance && currentState.decoration.length > 0){
-                    editorInstance.deltaDecorations(currentState.decoration , [])
-                }
-
-                return {
-                    ...currentState,
-                    suggestion:null,
-                    position:null,
-                    decoration:[]
-                }
-            })
+            // Now update state (pure state transition, no side effects)
+            setState((prev) => ({
+                ...prev,
+                suggestion: null,
+                position: null,
+                decoration: [],
+            }));
     }, [])
 
-    const rejectSuggestion = useCallback((editorInstance: editor.IStandaloneCodeEditor)=>{
-            setState((currentState)=>{
-                 if(editorInstance && currentState.decoration.length > 0){
-                    editorInstance.deltaDecorations(currentState.decoration , [])
-                }
+    const rejectSuggestion = useCallback((editorInstance: editor.IStandaloneCodeEditor) => {
+            // Read decorations from state ref first
+            const currentDecoration = stateRef.current.decoration;
 
-                return {
-                    ...currentState,
-                    suggestion:null,
-                    position:null,
-                    decoration:[]
-                }
-            })
-    },[]);
+            // Perform editor side effects OUTSIDE of setState
+            if (editorInstance && currentDecoration.length > 0) {
+                editorInstance.deltaDecorations(currentDecoration, []);
+            }
+
+            // Pure state update
+            setState((prev) => ({
+                ...prev,
+                suggestion: null,
+                position: null,
+                decoration: [],
+            }));
+    }, []);
  
     const clearSuggestion = useCallback((editorInstance: editor.IStandaloneCodeEditor) => {
-    setState((currentState) => {
-      if (editorInstance && currentState.decoration.length > 0) {
-        editorInstance.deltaDecorations(currentState.decoration, []);
-      }
-      return {
-        ...currentState,
-        suggestion: null,
-        position: null,
-        decoration: [],
-      };
-    });
+    // Read decorations from state ref first
+    const currentDecoration = stateRef.current.decoration;
+
+    // Perform editor side effects OUTSIDE of setState
+    if (editorInstance && currentDecoration.length > 0) {
+      editorInstance.deltaDecorations(currentDecoration, []);
+    }
+
+    // Pure state update
+    setState((prev) => ({
+      ...prev,
+      suggestion: null,
+      position: null,
+      decoration: [],
+    }));
   }, []);
 
 
