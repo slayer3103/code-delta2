@@ -199,6 +199,27 @@ const ToggleAI: React.FC<ToggleAIProps> = ({
           )}
           
           <DropdownMenuSeparator />
+
+          {/* Inline Suggestions Usage Instructions */}
+          <div className="px-3 py-2">
+            <p className="text-xs font-medium text-muted-foreground mb-2">Inline Suggestions</p>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-muted-foreground">Accept suggestion</span>
+                <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-muted border border-border rounded text-foreground">Tab</kbd>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-muted-foreground">Reject suggestion</span>
+                <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-muted border border-border rounded text-foreground">Esc</kbd>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-muted-foreground">Trigger manually</span>
+                <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-muted border border-border rounded text-foreground">Ctrl+Space</kbd>
+              </div>
+            </div>
+          </div>
+
+          <DropdownMenuSeparator />
           
           <DropdownMenuItem 
             onClick={() => onToggle(!isEnabled)}
